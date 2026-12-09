@@ -35,8 +35,8 @@ Estimated monthly cost: one 4 vCPU / 8 GB VM (~a few million IRR) plus a small p
    - disk 80 GB
    - public IPv4
    - attach the firewall
-   - optional `initScript` from `cloud-init.yaml`
-3. If you did not use `cloud-init.yaml`, SSH in and run:
+   - optional `initScript`: paste the contents of `cloud-init.sh` (ArvanCloud wraps it in `runcmd`, so it must be a **shell script**, not `#cloud-config`)
+3. If you did not use `cloud-init.sh`, SSH in and run:
    ```bash
    sudo REPO_URL=https://github.com/imanigma/caleto.git BRANCH=dev bash deploy/arvancloud/bootstrap.sh
    ```
