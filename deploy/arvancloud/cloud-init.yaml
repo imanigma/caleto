@@ -1,0 +1,12 @@
+#cloud-config
+# Paste this as the server "initScript" (user-data) on ArvanCloud.
+# It clones the dev branch and runs the production bootstrap.
+package_update: true
+packages:
+  - git
+  - curl
+  - ca-certificates
+
+runcmd:
+  - [sh, -c, "git clone --branch dev https://github.com/imanigma/caleto.git /opt/calcom"]
+  - [sh, -c, "cd /opt/calcom && bash deploy/arvancloud/bootstrap.sh"]
