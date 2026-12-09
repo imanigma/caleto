@@ -40,6 +40,10 @@ export const getLocale = async (
   const acceptLanguage =
     req.headers instanceof Headers ? req.headers.get("accept-language") : req.headers["accept-language"];
 
+  if (!acceptLanguage) {
+    return i18n.defaultLocale;
+  }
+
   const languages = acceptLanguage ? parse(acceptLanguage) : [];
 
   const code: string = languages[0]?.code ?? "";

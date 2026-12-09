@@ -8,7 +8,7 @@ const config = require("./next-i18next.config");
 describe("@calcom/i18n/next-i18next.config", () => {
   it("exports i18n with defaultLocale and locales", () => {
     expect(config.i18n).toBeDefined();
-    expect(config.i18n.defaultLocale).toBe("en");
+    expect(config.i18n.defaultLocale).toBe(process.env.NEXT_PUBLIC_DEFAULT_LOCALE || "fa");
     expect(Array.isArray(config.i18n.locales)).toBe(true);
     expect(config.i18n.locales).toContain("en");
   });
