@@ -35,14 +35,17 @@ fi
 
 if [ -z "$APP_HOST" ]; then
   log "Detecting public IP"
-  IP=""
-  for url in \
-    "http://169.254.169.254/latest/meta-data/public-ipv4" \
-    "https://api.ipify.org" \
-    "https://ifconfig.me/ip"; do
-    IP="$(curl -fsS --max-time 6 "$url" 2>/dev/null || true)"
-    [ -n "$IP" ] && break
-  done
+  # ArvanCloud attaches the public IPv4 directly to eth0.
+  IP="$(ip -4 -o addr show eth0 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1 || true)"
+  if [ -z "$IP" ]; then
+    for url in \
+      "http://169.254.169.254/latest/meta-data/public-ipv4" \
+      "https://api.ipify.org" \
+      "https://ifconfig.me/ip"; do
+      IP="$(curl -fsS --max-time 6 "$url" 2>/dev/null || true)"
+      [ -n "$IP" ] && break
+    done
+  fi
   if [ -z "$IP" ]; then
     echo "Could not detect the public IP. Re-run with a hostname: bash bootstrap.sh cal.example.ir" >&2
     exit 1
