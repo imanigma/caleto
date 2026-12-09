@@ -11,6 +11,7 @@ export const TRANSLATION_SUPPORTED_LOCALES = [
   "fr", // French
   "it", // Italian
   "ar", // Arabic
+  "fa", // Persian
   "ru", // Russian
   "zh-CN", // Simplified Chinese
   "nl", // Dutch

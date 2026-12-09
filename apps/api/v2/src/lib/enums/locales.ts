@@ -4,6 +4,7 @@ export enum Locales {
   DE = "de",
   ES = "es",
   EU = "eu",
+  FA = "fa",
   HE = "he",
   ID = "id",
   JA = "ja",

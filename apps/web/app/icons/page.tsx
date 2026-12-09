@@ -1,6 +1,5 @@
 import { _generateMetadataForStaticPage } from "app/_utils";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 
 import { IconSprites } from "@calcom/ui/components/icon";
@@ -15,7 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return await _generateMetadataForStaticPage("Icons Showcase", "", undefined, undefined, "/icons");
 }
 
-const interFont = Inter({ subsets: ["latin"], variable: "--font-sans", preload: true, display: "swap" });
+const vazirmatnFont = localFont({
+  src: "../../fonts/Vazirmatn-Variable.woff2",
+  variable: "--font-sans",
+  preload: true,
+  display: "swap",
+  weight: "100 900",
+});
 const calFont = localFont({
   src: "../../fonts/CalSans-SemiBold.woff2",
   variable: "--font-cal",
@@ -28,7 +33,7 @@ export default function IconsPage() {
   const icons = Array.from(lucideIconList).sort() as IconName[];
 
   return (
-    <div className={`${interFont.variable} ${calFont.variable}`}>
+    <div className={`${vazirmatnFont.variable} ${calFont.variable}`}>
       <div className="bg-subtle flex h-screen">
         <IconSprites />
         <div className="bg-default m-auto min-w-full rounded-md p-10 text-right ltr:text-left">

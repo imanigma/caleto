@@ -57,5 +57,5 @@ export const getLocale = async (
 
   // use fallback to closest supported locale.
   // for instance, es-419 will be transformed to es
-  return lookup(i18n.locales, requestedLocale) ?? requestedLocale;
+  return lookup(i18n.locales, requestedLocale) ?? i18n.defaultLocale;
 };
