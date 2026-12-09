@@ -58,9 +58,25 @@ Update flow:
 ```bash
 cd /opt/calcom && git pull
 cd deploy/arvancloud
-docker compose --env-file .env.production -f docker-compose.prod.yml build calcom
-docker compose --env-file .env.production -f docker-compose.prod.yml up -d
+bash rebuild.sh          # logs to /var/log/calcom-rebuild.log
 ```
+
+## Iranian network prerequisites
+
+Iranian IPs are blocked by several upstreams. Without these, the deploy fails
+partway through a long build:
+
+- **Docker Hub → 403.** Configure registry mirrors on the VM (`registry-mirror.sh`):
+  `https://docker.arvancloud.ir`, then `https://registry.docker.ir`.
+- **`deb.debian.org` → connection failed.** The runtime image's `apt-get` uses
+  `https://mirror.arvancloud.ir` via the `DEBIAN_MIRROR` /
+  `DEBIAN_SECURITY_MIRROR` build args in `docker-compose.prod.yml`.
+- **GitHub private repos** prompt for credentials; keep the repo public or use a
+  deploy key.
+
+The first build on a fresh VM takes 30–60 minutes (thousands of packages,
+Next.js, Prisma, 153 integrations). Docker layer cache makes retries cheap and
+subsequent deploys minutes.
 
 ## Not included yet (required before selling to customers)
 
