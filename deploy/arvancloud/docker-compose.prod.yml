@@ -9,6 +9,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # Only on loopback: used by the Docker build to run migrations/seed.
+      - "127.0.0.1:5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -28,6 +31,9 @@ services:
     build:
       context: ../..
       dockerfile: Dockerfile
+      # The Cal.diy build expects a reachable database. The database service
+      # publishes 127.0.0.1:5432 and the build uses host networking.
+      network: host
       args:
         NEXT_PUBLIC_WEBAPP_URL: ${NEXT_PUBLIC_WEBAPP_URL}
         NEXT_PUBLIC_API_V2_URL: ""
@@ -39,7 +45,7 @@ services:
         CALCOM_TELEMETRY_DISABLED: "1"
         NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
         CALENDSO_ENCRYPTION_KEY: ${CALENDSO_ENCRYPTION_KEY}
-        DATABASE_URL: ${DATABASE_URL}
+        DATABASE_URL: ${BUILD_DATABASE_URL:-${DATABASE_URL}}
         CSP_POLICY: ""
         NEXT_PUBLIC_DEFAULT_LOCALE: ${NEXT_PUBLIC_DEFAULT_LOCALE:-fa}
         NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Cal.diy}

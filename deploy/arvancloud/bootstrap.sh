@@ -109,6 +109,11 @@ set -a
 . ./.env.production
 set +a
 
+if ! grep -q '^BUILD_DATABASE_URL=' .env.production; then
+  echo "BUILD_DATABASE_URL=postgresql://calcom:$POSTGRES_PASSWORD@127.0.0.1:5432/calcom" >> .env.production
+  export BUILD_DATABASE_URL="postgresql://calcom:$POSTGRES_PASSWORD@127.0.0.1:5432/calcom"
+fi
+
 log "Starting database"
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d database
 for _ in $(seq 1 60); do
