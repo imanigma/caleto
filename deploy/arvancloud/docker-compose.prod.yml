@@ -35,6 +35,9 @@ services:
       # publishes 127.0.0.1:5432 and the build uses host networking.
       network: host
       args:
+        # deb.debian.org is unreachable from Iranian networks; use a domestic mirror.
+        DEBIAN_MIRROR: ${DEBIAN_MIRROR:-https://mirror.arvancloud.ir/debian}
+        DEBIAN_SECURITY_MIRROR: ${DEBIAN_SECURITY_MIRROR:-https://mirror.arvancloud.ir/debian-security}
         NEXT_PUBLIC_WEBAPP_URL: ${NEXT_PUBLIC_WEBAPP_URL}
         NEXT_PUBLIC_API_V2_URL: ""
         NEXT_PUBLIC_LICENSE_CONSENT: ""
