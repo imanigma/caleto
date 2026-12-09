@@ -52,7 +52,7 @@ export function AppStoreCategories({
               )}
               <p className="text-subtle pt-2 text-sm font-medium">
                 {isLocaleReady ? t("number_apps", { count: category.count }) : <SkeletonText invisible />}{" "}
-                <ArrowRightIcon className="inline-block h-4 w-4" />
+                <ArrowRightIcon className="inline-block h-4 w-4 rtl:rotate-180" />
               </p>
             </div>
           </Link>

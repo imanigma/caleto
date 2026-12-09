@@ -109,7 +109,7 @@ export function AppCard({ app, credentials, searchText, userAdminTeams }: AppCar
         />
       </div>
       <div className="flex items-center">
-        <h3 className="text-emphasis font-medium">
+        <h3 className="text-emphasis font-medium" dir="auto">
           {searchTextIndex != undefined && searchText ? (
             <>
               {app.name.substring(0, searchTextIndex)}
@@ -127,7 +127,7 @@ export function AppCard({ app, credentials, searchText, userAdminTeams }: AppCar
             <span>{props.rating} stars</span> <Icon name="star" className="ml-1 mt-0.5 h-4 w-4 text-yellow-600" />
             <span className="pl-1 text-subtle">{props.reviews} reviews</span>
           </div> */}
-      <p className="text-default mt-2 text-sm line-clamp-3">
+      <p className="text-default mt-2 text-sm line-clamp-3" dir="auto">
         {markdownToSafeHTML(app.description).replace(/<[^>]+>/g, "")}
       </p>
 

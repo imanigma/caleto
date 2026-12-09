@@ -371,8 +371,8 @@ export const AppPage = ({
                 </>
               )}
               •{" "}
-              <a target="_blank" rel="noreferrer" href={website}>
-                {t("published_by", { author })}
+              <a target="_blank" rel="noreferrer" href={website} dir="auto">
+                {t("published_by", { author: `\u2066${author}\u2069` })}
               </a>
             </h2>
             {isTemplate && (
@@ -415,7 +415,9 @@ export const AppPage = ({
           </span>
         )}
 
-        <div className="prose-sm prose prose-a:text-default prose-headings:text-emphasis prose-code:text-default prose-strong:text-default text-default mt-8">
+        <div
+          className="prose-sm prose prose-a:text-default prose-headings:text-emphasis prose-code:text-default prose-strong:text-default text-default mt-8"
+          dir="auto">
           {body}
         </div>
         {!paid && (

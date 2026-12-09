@@ -15,6 +15,16 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@coss/ui/icons";
 
 import { AppCard } from "./AppCard";
 
+function getScrollState(el: HTMLUListElement) {
+  // In RTL, scrollLeft is 0 at the start and decreases (negative) as you scroll left.
+  const isRtl = getComputedStyle(el).direction === "rtl";
+  const scrollLeft = Math.abs(el.scrollLeft);
+  const maxScroll = el.scrollWidth - el.clientWidth;
+  const isAtStart = scrollLeft <= 1;
+  const isAtEnd = scrollLeft >= maxScroll - 1;
+  return isRtl ? { left: !isAtEnd, right: !isAtStart } : { left: !isAtStart, right: !isAtEnd };
+}
+
 export function useShouldShowArrows() {
   const ref = useRef<HTMLUListElement>(null);
   const [showArrowScroll, setShowArrowScroll] = useState({
@@ -25,22 +35,12 @@ export function useShouldShowArrows() {
   useEffect(() => {
     const appCategoryList = ref.current;
     if (appCategoryList) {
-      const isAtStart = appCategoryList.scrollLeft <= 0;
-      const isAtEnd = appCategoryList.scrollWidth <= appCategoryList.clientWidth + appCategoryList.scrollLeft;
-      setShowArrowScroll({
-        left: !isAtStart,
-        right: !isAtEnd,
-      });
+      setShowArrowScroll(getScrollState(appCategoryList));
     }
   }, [ref.current?.scrollWidth, ref.current?.clientWidth]);
 
   const calculateScroll = (e: UIEvent<HTMLUListElement>) => {
-    const target = e.currentTarget;
-    const isAtEnd = target.scrollWidth <= target.clientWidth + target.scrollLeft + 1;
-    setShowArrowScroll({
-      left: target.scrollLeft > 0,
-      right: !isAtEnd,
-    });
+    setShowArrowScroll(getScrollState(e.currentTarget));
   };
 
   return { ref, calculateScroll, leftVisible: showArrowScroll.left, rightVisible: showArrowScroll.right };

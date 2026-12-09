@@ -37,17 +37,19 @@ export const Slider = <T extends string | unknown>({
 }) => {
   const glide = useRef(null);
   const slider = useRef<Glide.Properties | null>(null);
-  const { isLocaleReady } = useLocale();
+  const { isLocaleReady, i18n } = useLocale();
+  const direction = i18n.dir() === "rtl" ? "rtl" : "ltr";
   useEffect(() => {
     if (glide.current) {
       slider.current = new Glide(glide.current, {
         type: "carousel",
+        direction,
         ...options,
       }).mount();
     }
 
     return () => slider.current?.destroy();
-  }, [options]);
+  }, [options, direction]);
 
   return (
     <div className={`mb-2 ${className}`}>
@@ -62,7 +64,9 @@ export const Slider = <T extends string | unknown>({
           ) : (
             <SkeletonText className="h-4 w-24" />
           )}
-          <div className="glide__arrows ml-auto flex items-center gap-x-1" data-glide-el="controls">
+          <div
+            className="glide__arrows ml-auto flex items-center gap-x-1 rtl:flex-row-reverse"
+            data-glide-el="controls">
             <SliderButton data-glide-dir="<">
               <ArrowLeftIcon className="h-5 w-5" />
             </SliderButton>
