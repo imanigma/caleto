@@ -16,7 +16,7 @@ echo "--- caddy logs ---"
 $COMPOSE logs --tail 30 caddy
 
 echo "--- https via loopback ---"
-curl -sk -o /tmp/calcom-home.html -w 'local https: %{http_code}\n' \
+curl -skL -o /tmp/calcom-home.html -w 'local https: %{http_code} %{url_effective}\n' \
   --resolve "${APP_HOST}:443:127.0.0.1" "https://${APP_HOST}/"
 grep -o 'lang="[^"]*"' /tmp/calcom-home.html | head -1
 grep -o 'dir="[^"]*"' /tmp/calcom-home.html | head -1
