@@ -33,3 +33,8 @@ docker compose --env-file .env.production -f docker-compose.prod.yml exec -T dat
   echo "password: ${PASSWORD}"
 } | tee /root/calcom-admin.txt
 chmod 600 /root/calcom-admin.txt
+
+echo "--- verify ---"
+curl -sk -o /tmp/calcom-home.html -w 'https status: %{http_code}\n' "https://${APP_HOST}/"
+grep -o 'lang="[^"]*"' /tmp/calcom-home.html | head -1
+grep -o 'dir="[^"]*"' /tmp/calcom-home.html | head -1

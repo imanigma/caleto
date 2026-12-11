@@ -34,6 +34,8 @@ DOCKER_BUILDKIT=0 docker compose --env-file .env.production -f docker-compose.pr
 
 echo "--- starting stack ---"
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d
+# Caddy reads its Caddyfile only at start; force a reload after config changes.
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d --force-recreate caddy
 
 echo "=== rebuild finished $(date -Is) ==="
 docker compose --env-file .env.production -f docker-compose.prod.yml ps
