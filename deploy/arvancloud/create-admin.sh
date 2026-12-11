@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Create the first admin account via the app's own setup endpoint (only works
-# while the user table is empty), then switch that account to Persian.
-# Prints the credentials once and stores them in /root/calcom-admin.txt.
+# Create the first admin account via the app's own setup endpoint. If an admin
+# already exists (setup refuses), reset its password instead so this script is
+# safe to re-run. Sets the account locale to Persian and prints credentials
+# once, also stored in /root/calcom-admin.txt.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -16,15 +17,27 @@ USERNAME="${ADMIN_USERNAME:-admin}"
 FULL_NAME="${ADMIN_NAME:-مدیر سامانه}"
 PASSWORD="${ADMIN_PASSWORD:-$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)Aa1}"
 
-echo "Creating admin ${EMAIL} ..."
-curl -fsS -X POST "http://127.0.0.1:3000/api/auth/setup" \
-  -H 'Content-Type: application/json' \
-  --data "{\"username\":\"${USERNAME}\",\"full_name\":\"${FULL_NAME}\",\"email_address\":\"${EMAIL}\",\"password\":\"${PASSWORD}\"}"
-echo
+COMPOSE="docker compose --env-file .env.production -f docker-compose.prod.yml"
 
-docker compose --env-file .env.production -f docker-compose.prod.yml exec -T database \
-  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
-  -c "UPDATE \"User\" SET locale = 'fa' WHERE email = '${EMAIL}';"
+psql() {
+  $COMPOSE exec -T database psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 "$@"
+}
+
+echo "Creating admin ${EMAIL} ..."
+RESPONSE="$(curl -sS -X POST "http://127.0.0.1:3000/api/auth/setup" \
+  -H 'Content-Type: application/json' \
+  --data "{\"username\":\"${USERNAME}\",\"full_name\":\"${FULL_NAME}\",\"email_address\":\"${EMAIL}\",\"password\":\"${PASSWORD}\"}" || true)"
+echo "$RESPONSE"
+
+if ! echo "$RESPONSE" | grep -q "created successfully"; then
+  echo "Setup refused (admin exists); resetting password instead."
+  # bcryptjs lives in the app image; hash there so no crypto tooling is needed on the host.
+  HASH="$($COMPOSE exec -T calcom node -e \
+    'require("bcryptjs").hash(process.argv[1], 12).then((h) => console.log(h))' "$PASSWORD")"
+  psql -c "UPDATE \"UserPassword\" SET hash = '${HASH}' WHERE \"userId\" = (SELECT id FROM users WHERE email = '${EMAIL}');"
+fi
+
+psql -c "UPDATE users SET locale = 'fa' WHERE email = '${EMAIL}';"
 
 {
   echo "url:      https://${APP_HOST}"
