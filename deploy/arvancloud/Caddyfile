@@ -1,4 +1,9 @@
+# ArvanCloud "domestic" IPv4 addresses are only routable inside Iran, so
+# Let's Encrypt (which validates from outside) can never issue a certificate.
+# Use Caddy's internal CA until a real domain + internationally routable IP or
+# ArvanCloud CDN is in place; browsers will show a one-time trust warning.
 {$APP_HOST} {
+	tls internal
 	encode zstd gzip
 	reverse_proxy calcom:3000
 }
